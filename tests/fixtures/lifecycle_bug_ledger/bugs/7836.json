@@ -1,5 +1,6 @@
 {
   "issue": 7836,
+  "pr": 8087,
   "fixed_in": "Unreleased",
   "summary": "When a Claude hook referenced a relative script missing from its package, apm install printed a plain message without the hook name or a warning count. The install now reports one warning naming the package, hook and missing script, and counts it in the successful installation summary.",
   "failure_modes": [
