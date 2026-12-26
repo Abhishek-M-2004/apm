@@ -1406,6 +1406,7 @@ class InstallLogger(CommandLogger):
         elapsed_seconds: float | None = None,
         disposition: InstallDisposition = InstallDisposition.SUCCESS,
         refused: bool = False,
+        hook_warnings: int = 0,
     ):
         """Log final install summary.
 
@@ -1423,6 +1424,7 @@ class InstallLogger(CommandLogger):
                 whole command took (F5, microsoft/apm#1116).
             refused: A dry run whose policy verdict refuses the real run: its
                 summary says so and counts nothing (#7426).
+            hook_warnings: Number of missing hook script warnings.
         """
         parts = []
         if apm_count > 0:
@@ -1520,8 +1522,9 @@ class InstallLogger(CommandLogger):
                     symbol="warning",
                 )
             else:
+                warning_suffix = f" with {hook_warnings} warning(s)" if hook_warnings else ""
                 _rich_success(
-                    f"Installed {summary}{cleanup_suffix}{timing_suffix}.",
+                    f"Installed {summary}{cleanup_suffix}{timing_suffix}{warning_suffix}.",
                     symbol="sparkles",
                 )
         elif errors > 0:
