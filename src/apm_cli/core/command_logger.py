@@ -1445,6 +1445,8 @@ class InstallLogger(CommandLogger):
         timing_suffix = ""
         if elapsed_seconds is not None:
             timing_suffix = f" in {elapsed_seconds:.1f}s"
+        warning_suffix = f" with {hook_warnings} warning(s)" if hook_warnings else ""
+        completion_suffix = f"{timing_suffix}{warning_suffix}"
 
         if disposition is InstallDisposition.DRY_RUN:
             if refused:
@@ -1517,14 +1519,13 @@ class InstallLogger(CommandLogger):
                 )
             elif disposition is InstallDisposition.PARTIAL_SUCCESS:
                 _rich_warning(
-                    f"Installed {summary}{cleanup_suffix}{timing_suffix}; "
+                    f"Installed {summary}{cleanup_suffix}{completion_suffix}; "
                     "some requested packages were skipped.",
                     symbol="warning",
                 )
             else:
-                warning_suffix = f" with {hook_warnings} warning(s)" if hook_warnings else ""
                 _rich_success(
-                    f"Installed {summary}{cleanup_suffix}{timing_suffix}{warning_suffix}.",
+                    f"Installed {summary}{cleanup_suffix}{completion_suffix}.",
                     symbol="sparkles",
                 )
         elif errors > 0:
@@ -1534,32 +1535,34 @@ class InstallLogger(CommandLogger):
             )
         elif self._local_content_updated:
             _rich_success(
-                f"Updated local content{cleanup_suffix}{timing_suffix}.",
+                f"Updated local content{cleanup_suffix}{completion_suffix}.",
                 symbol="sparkles",
             )
         elif stale_cleaned > 0:
             file_noun = "file" if stale_cleaned == 1 else "files"
             _rich_success(
-                f"Cleaned {stale_cleaned} stale {file_noun}{timing_suffix}.",
+                f"Cleaned {stale_cleaned} stale {file_noun}{completion_suffix}.",
                 symbol="sparkles",
             )
         elif self._hook_entries_retired:
             count = self._hook_entries_retired
             noun = "entry" if count == 1 else "entries"
-            _rich_success(f"Retired {count} stale hook {noun}{timing_suffix}.", symbol="sparkles")
+            _rich_success(
+                f"Retired {count} stale hook {noun}{completion_suffix}.", symbol="sparkles"
+            )
         elif self._mcp_removed:
             count = len(self._mcp_removed)
             noun = "server" if count == 1 else "servers"
             _rich_success(
-                f"Removed {count} stale MCP {noun}{timing_suffix}.",
+                f"Removed {count} stale MCP {noun}{completion_suffix}.",
                 symbol="sparkles",
             )
         elif self._lockfile_changed():
-            _rich_success(f"Updated apm.lock.yaml{timing_suffix}.", symbol="success")
+            _rich_success(f"Updated apm.lock.yaml{completion_suffix}.", symbol="success")
         elif self._personal_changed:
             count = self._personal_changed
             noun = "file" if count == 1 else "files"
-            _rich_success(f"Updated {count} personal {noun}{timing_suffix}.", symbol="success")
+            _rich_success(f"Updated {count} personal {noun}{completion_suffix}.", symbol="success")
         elif self._kept_edited or self._kept_unverified:
             kept = [
                 f"{len(paths)} {kind} {'file' if len(paths) == 1 else 'files'}"
@@ -1570,12 +1573,12 @@ class InstallLogger(CommandLogger):
                 if paths
             ]
             _rich_info(
-                f"{' and '.join(kept)} left in place; nothing else changed{timing_suffix}.",
+                f"{' and '.join(kept)} left in place; nothing else changed{completion_suffix}.",
                 symbol="info",
             )
         else:
             _rich_info(
-                f"No changes -- install state already up to date{timing_suffix}.",
+                f"No changes -- install state already up to date{completion_suffix}.",
                 symbol="info",
             )
 
